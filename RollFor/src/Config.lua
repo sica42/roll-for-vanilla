@@ -61,6 +61,7 @@ function M.new( db, event_bus )
     if not db.os_roll_threshold then db.os_roll_threshold = 99 end
     if not db.tmog_roll_threshold then db.tmog_roll_threshold = 98 end
     if not db.superwow_auto_loot_coins then db.superwow_auto_loot_coins = true end
+    if db.sr_plus_multiplier == nil then db.sr_plus_multiplier = 1 end
     if db.tmog_rolling_enabled == nil then db.tmog_rolling_enabled = true end
     if db.auto_tmog == nil then db.auto_tmog = false end
     if db.show_ml_warning == nil then db.show_ml_warning = false end
@@ -129,6 +130,10 @@ function M.new( db, event_bus )
     info( string.format( "Roll thresholds: %s %s, %s %s%s", hl( "MS" ), ms_threshold, hl( "OS" ), os_threshold, tmog_info ) )
   end
 
+  local function print_sr_plus_multiplier()
+    info( string.format( "SR+ multiplier: %s", hl( db.sr_plus_multiplier ) ) )
+  end
+
   local function print_transmog_rolling_setting( show_threshold )
     if m.bcc then return end
     local tmog_rolling_enabled = db.tmog_rolling_enabled
@@ -150,6 +155,7 @@ function M.new( db, event_bus )
     print_master_loot_frame_rows()
     print_roll_thresholds()
     print_transmog_rolling_setting()
+    print_sr_plus_multiplier()
 
     for toggle_key, setting in pairs( toggles ) do
       if not setting.hidden and not setting.client then
@@ -269,6 +275,16 @@ function M.new( db, event_bus )
       return
     end
 
+  local function configure_sr_plus_multiplier( args )
+    for value in string.gmatch( args, "config sr%-plus%-multiplier (%d+)" ) do
+      db.sr_plus_multiplier = tonumber( value )
+      print_sr_plus_multiplier()
+      return
+    end
+
+    info( string.format( "Usage: %s <multiplier>", hl( "/rf config sr-plus-multiplier" ) ) )
+  end
+
     for value in string.gmatch( args, "config tmog (%d+)" ) do
       db.tmog_roll_threshold = tonumber( value )
       print_roll_thresholds()
@@ -306,6 +322,8 @@ function M.new( db, event_bus )
     m.print( string.format( "%s %s - set MS rolling threshold ", rfc( "ms" ), v( "threshold" ) ) )
     m.print( string.format( "%s - show OS rolling threshold ", rfc( "os" ) ) )
     m.print( string.format( "%s %s - set OS rolling threshold ", rfc( "os" ), v( "threshold" ) ) )
+    m.print( string.format( "%s - show SR+ multiplier ", rfc( "sr-plus-multiplier" ) ) )
+    m.print( string.format( "%s %s - set SR+ multiplier ", rfc( "sr-plus-multiplier" ), v( "multiplier" ) ) )
 
     if m.vanilla then
       m.print( string.format( "%s - toggle TMOG rolling", rfc( "tmog" ) ) )
@@ -421,6 +439,11 @@ function M.new( db, event_bus )
       return
     end
 
+    if string.find( args, "^config sr%-plus%-multiplier" ) then
+      configure_sr_plus_multiplier( args )
+      return
+    end
+
     if string.find( args, "^config tmog" ) then
       configure_tmog_threshold( args )
       return
@@ -493,6 +516,7 @@ function M.new( db, event_bus )
     ms_roll_threshold = get( "ms_roll_threshold" ),
     on_command = on_command,
     os_roll_threshold = get( "os_roll_threshold" ),
+    sr_plus_multiplier = get( "sr_plus_multiplier" ),
     print = print,
     print_help = print_help,
     print_raid_roll_settings = printfn( "auto_raid_roll" ),
