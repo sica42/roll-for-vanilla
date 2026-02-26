@@ -41,6 +41,7 @@ local mock_config = function( config )
         ms_roll_threshold = function() return 100 end,
         os_roll_threshold = function() return 99 end,
         tmog_roll_threshold = function() return 98 end,
+        sr_plus_multiplier = function() return 1 end,
         roll_threshold = function()
           return {
             value = 100,

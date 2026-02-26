@@ -60,6 +60,7 @@ function M.mock_config( configuration )
     tmog_rolling_enabled = function() return true end,
     default_rolling_time_seconds = function() return 8 end,
     master_loot_frame_rows = function() return 5 end,
+    sr_plus_multiplier = function() return 1 end,
     roll_threshold = function()
       return {
         value = 100,
